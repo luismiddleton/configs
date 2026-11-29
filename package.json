@@ -1,6 +1,6 @@
 {
   "name": "@luism/configs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared configurations for common tooling",
   "keywords": [
     "configs",
