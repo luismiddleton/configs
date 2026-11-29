@@ -1,20 +1,22 @@
-import { defineConfig } from "@rslib/core";
+import {defineConfig} from '@rslib/core';
 
 export default defineConfig({
   source: {
+    tsconfigPath: './tsconfig.build.json',
     entry: {
-      index: ["./src/**"],
+      index: ['./src/**'],
     },
   },
   lib: [
     {
-      format: "esm",
-      syntax: ["node 18"],
+      format: 'esm',
+      syntax: ['node 18'],
       bundle: false,
+      dts: true,
     },
     {
-      format: "cjs",
-      syntax: ["node 18"],
+      format: 'cjs',
+      syntax: ['node 18'],
       bundle: false,
     },
   ],

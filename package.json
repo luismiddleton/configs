@@ -1,43 +1,108 @@
 {
   "name": "@luism/configs",
   "version": "0.0.1",
-  "description": "Shared configurations for commong tooling",
+  "description": "Shared configurations for common tooling",
+  "keywords": [
+    "configs",
+    "gts",
+    "oxc",
+    "oxfmt",
+    "oxlint",
+    "prettier",
+    "rslib",
+    "typescript",
+    "vitest"
+  ],
+  "license": "MIT",
+  "author": "Luis Middleton",
+  "files": [
+    "dist",
+    "tsconfig"
+  ],
+  "type": "module",
   "exports": {
+    "./oxlint": {
+      "types": "./dist/oxlint/index.d.ts",
+      "import": "./dist/oxlint/index.js",
+      "require": "./dist/oxlint/index.cjs"
+    },
+    "./oxlint/node": {
+      "types": "./dist/oxlint/node.d.ts",
+      "import": "./dist/oxlint/node.js",
+      "require": "./dist/oxlint/node.cjs"
+    },
+    "./oxfmt": {
+      "types": "./dist/oxfmt/index.d.ts",
+      "import": "./dist/oxfmt/index.js",
+      "require": "./dist/oxfmt/index.cjs"
+    },
+    "./tsconfig": "./tsconfig/base.json",
+    "./tsconfig/bundler": "./tsconfig/bundler.json",
+    "./tsconfig/node": "./tsconfig/node.json",
     "./prettier": {
-      "import": "./dist/prettier/index.mjs",
+      "types": "./dist/prettier/index.d.ts",
+      "import": "./dist/prettier/index.js",
       "require": "./dist/prettier/index.cjs"
     },
     "./rslib": {
-      "import": "./dist/rslib/index.mjs",
+      "types": "./dist/rslib/index.d.ts",
+      "import": "./dist/rslib/index.js",
       "require": "./dist/rslib/index.cjs"
     },
     "./vitest": {
-      "import": "./dist/vitest/index.mjs",
+      "types": "./dist/vitest/index.d.ts",
+      "import": "./dist/vitest/index.js",
       "require": "./dist/vitest/index.cjs"
     }
   },
   "scripts": {
-    "build": "npx rslib build",
+    "build": "rslib build",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "changeset": "changeset",
-    "ci:publish": "pnpm publish -r --access=public"
+    "ci:publish": "pnpm build && pnpm publish -r --access=public"
   },
-  "keywords": [
-    "typescript",
-    "configs",
-    "prettier",
-    "vitest",
-    "rslib"
-  ],
-  "author": "Luis Middleton",
-  "license": "MIT",
   "devDependencies": {
     "@changesets/cli": "^2.29.7",
+    "@rslib/core": "^1.1.0",
+    "@types/node": "^26.6.11",
     "@types/prettier": "^3.0.0",
-    "typescript": "^5.9.2"
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "@rslib/core": ">=0.13.0 <1.0.0",
+    "@rslib/core": ">=0.13.0 <2.0.0",
+    "oxfmt": ">=0.80.0 <1.0.0",
+    "oxlint": ">=1.0.0 <2.0.0",
+    "oxlint-tsgolint": ">=7.0.0 <8.0.0",
     "prettier": ">=3.0.0 <4.0.0",
-    "vitest": ">=1.0.0 <2.0.0"
+    "vitest": ">=1.0.0 <6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@rslib/core": {
+      "optional": true
+    },
+    "oxfmt": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    },
+    "oxlint-tsgolint": {
+      "optional": true
+    },
+    "prettier": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
   }
 }

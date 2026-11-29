@@ -1,43 +1,97 @@
-
-
 # @luism/configs
 
-This package provides shared configurations for common JavaScript/TypeScript tooling, including Prettier, Vitest, and rslib. It is designed to be used as a base for projects that want to standardize their configuration across multiple repositories or teams.
+Shared configurations for TypeScript tooling, including `gts`-parity **Oxlint**, **Oxfmt**, and **TypeScript (`tsconfig`)** presets, alongside Prettier, Vitest, and rslib configurations.
 
 ## Table of Contents
 
 - [Purpose](#purpose)
-- [Usage](#usage)
+- [Available Entrypoints](#available-entrypoints)
+- [Usage (Oxlint, Oxfmt & TypeScript)](#usage-oxlint-oxfmt--typescript)
+- [Other Tooling](#other-tooling)
 - [Author](#author)
 - [License](#license)
 
 ## Purpose
 
-- Centralize and share configuration files for tools like Prettier, Vitest, and rslib.
-- Ensure consistency and reduce duplication across projects.
-- Make it easy to update and maintain tool configurations in one place.
+- Replace `gts` (ESLint + Prettier) with fast, native Oxc (`oxlint` + `oxfmt`) presets while preserving Google TypeScript Style (`gts`) rule and formatting semantics.
+- Centralize and share configuration files across repositories with zero custom CLI wrapper—all linting, fixing, and formatting run directly via `oxlint` and `oxfmt`.
 
-## Usage
+## Available Entrypoints
 
-1. Install this package in your project:
-	```sh
-	pnpm add @luism/configs
-	# or
-	npm install @luism/configs
-	```
+| Tool               | Import / Extends Path             | Description                                                                                                                            |
+| ------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Oxlint (Base)      | `@luism/configs/oxlint`           | `gts@7.0.0`-parity ESLint + TypeScript ruleset (`typeAware: true`)                                                                     |
+| Oxlint (Node)      | `@luism/configs/oxlint/node`      | Base preset + `node` environment globals                                                                                               |
+| Oxfmt              | `@luism/configs/oxfmt`            | `gts` Prettier preset (`bracketSpacing: false`, `singleQuote: true`, `trailingComma: "all"`, `arrowParens: "avoid"`, `printWidth: 80`) |
+| TSConfig (Base)    | `@luism/configs/tsconfig`         | `gts/tsconfig-google.json` baseline                                                                                                    |
+| TSConfig (Bundler) | `@luism/configs/tsconfig/bundler` | Extends base with `ESNext` + `bundler` resolution + DOM libs                                                                           |
+| TSConfig (Node)    | `@luism/configs/tsconfig/node`    | Extends base with `NodeNext` module & resolution                                                                                       |
+| Prettier           | `@luism/configs/prettier`         | Legacy Prettier config                                                                                                                 |
+| Vitest             | `@luism/configs/vitest`           | Shared Vitest config                                                                                                                   |
+| rslib              | `@luism/configs/rslib`            | Shared rslib build config                                                                                                              |
 
-2. Install required peer dependencies in your project:
-	- `prettier`
-	- `vitest`
-	- `@rslib/core`
+## Usage (Oxlint, Oxfmt & TypeScript)
 
-3. Reference the shared configs in your tool configuration files or via package entrypoints:
+1. Install `@luism/configs` and the Oxc peer dependencies in your repository:
 
-	| Tool     | Import Path                |
-	|----------|---------------------------|
-	| Prettier | `@luism/configs/prettier` |
-	| Vitest   | `@luism/configs/vitest`   |
-	| rslib    | `@luism/configs/rslib`    |
+   ```sh
+   pnpm add -D @luism/configs oxlint oxlint-tsgolint oxfmt typescript
+   ```
+
+2. Create `oxlint.config.ts`:
+
+   ```ts
+   import {defineConfig} from 'oxlint';
+   import node from '@luism/configs/oxlint/node';
+
+   export default defineConfig({
+     extends: [node],
+     // Oxlint does not inherit ignorePatterns via extends; reuse node.ignorePatterns
+     // (in addition to .gitignore) to skip dist/node_modules if needed.
+     ignorePatterns: node.ignorePatterns,
+   });
+   ```
+
+3. Create `oxfmt.config.ts`:
+
+   ```ts
+   import {defineConfig} from 'oxfmt';
+   import oxfmtConfig from '@luism/configs/oxfmt';
+
+   export default defineConfig({
+     ...oxfmtConfig,
+   });
+   ```
+
+4. Extend `@luism/configs/tsconfig` (or `/bundler` or `/node`) in `tsconfig.json`:
+
+   ```json
+   {
+     "extends": "@luism/configs/tsconfig/node"
+   }
+   ```
+
+5. Add scripts to `package.json`:
+
+   ```json
+   {
+     "scripts": {
+       "lint": "oxlint --type-aware",
+       "lint:fix": "oxlint --type-aware --fix",
+       "format": "oxfmt --write",
+       "format:check": "oxfmt --check",
+       "typecheck": "tsc --noEmit"
+     }
+   }
+   ```
+
+## Other Tooling
+
+Legacy presets are also available at:
+
+- `@luism/configs/prettier`
+- `@luism/configs/vitest`
+- `@luism/configs/rslib`
 
 ## Author
 
