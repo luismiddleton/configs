@@ -1,5 +1,11 @@
 # @luism/configs
 
+## 0.1.2
+
+### Patch Changes
+
+- a8f6e7e: Improve `gts` parity for `oxlint` (`node` plugin rules, `no-undef`, `no-unassigned-vars`) and `oxfmt` (`sortPackageJson: false`, explicit `useTabs`/`endOfLine`/`insertFinalNewline`, and `bun.lock`/`bun.lockb` ignores).
+
 ## 0.1.1
 
 ### Patch Changes
