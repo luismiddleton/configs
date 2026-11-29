@@ -107,14 +107,22 @@ describe('@luism/configs exports and gts parity', () => {
 
     expect(oxlintBase.options?.typeAware).toBe(true);
     expect(oxlintBase.rules?.eqeqeq).toBe('error');
+    expect(oxlintBase.rules?.['no-undef']).toBe('error');
+    expect(oxlintBase.rules?.['no-unassigned-vars']).toBe('error');
     expect(oxlintNode.env?.node).toBe(true);
+    expect(oxlintNode.plugins).toContain('node');
+    expect(oxlintNode.rules?.['node/no-path-concat']).toBe('error');
     expect(oxlintNode.extends).toHaveLength(1);
 
     expect(oxfmtBase.printWidth).toBe(80);
+    expect(oxfmtBase.useTabs).toBe(false);
     expect(oxfmtBase.bracketSpacing).toBe(false);
     expect(oxfmtBase.singleQuote).toBe(true);
     expect(oxfmtBase.trailingComma).toBe('all');
     expect(oxfmtBase.arrowParens).toBe('avoid');
+    expect(oxfmtBase.endOfLine).toBe('lf');
+    expect(oxfmtBase.insertFinalNewline).toBe(true);
+    expect(oxfmtBase.sortPackageJson).toBe(false);
   });
 
   it('passes oxlint --type-aware on valid gts-style fixture', () => {
@@ -159,6 +167,27 @@ describe('@luism/configs exports and gts parity', () => {
       invalidDir,
     );
     expect(failRes.status).not.toBe(0);
+  });
+
+  it('enforces node rules, JS no-undef, and preserves package.json key order', () => {
+    const dir = setupFixtureSandbox([]);
+    writeFileSync(
+      join(dir, 'src/node-bad.js'),
+      'const p = __dirname + "/foo";\nconsole.log(undeclaredVar, p);\n',
+    );
+    const lintRes = runBin(oxlintBin, ['src/node-bad.js'], dir);
+    const output = lintRes.stdout + lintRes.stderr;
+    expect(lintRes.status).not.toBe(0);
+    expect(output).toContain('no-path-concat');
+    expect(output).toContain('no-undef');
+
+    // package.json key order should not be reordered (sortPackageJson: false)
+    writeFileSync(
+      join(dir, 'package.json'),
+      '{\n  "version": "1.0.0",\n  "name": "unsorted-pkg"\n}\n',
+    );
+    const fmtPkgRes = runBin(oxfmtBin, ['--check', 'package.json'], dir);
+    expect(fmtPkgRes.status, fmtPkgRes.stdout + fmtPkgRes.stderr).toBe(0);
   });
 
   it('supports consuming packed @luism/configs exports in an isolated project', () => {
