@@ -1,5 +1,11 @@
 # @luism/configs
 
+## 0.1.1
+
+### Patch Changes
+
+- 6c8e309: ci: migrate package publishing to npm OIDC trusted publishing with provenance
+
 ## 0.1.0
 
 ### Minor Changes
