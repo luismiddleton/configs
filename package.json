@@ -74,7 +74,7 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck",
     "changeset": "changeset",
     "ci:version": "changeset version",
-    "ci:publish": "pnpm build && npm stage publish"
+    "ci:publish": "node .github/scripts/stage-publish.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
