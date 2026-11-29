@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig/node.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "rslib.config.ts",
+    "oxlint.config.ts",
+    "oxfmt.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "tests/fixtures"]
+}

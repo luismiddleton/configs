@@ -45,19 +45,20 @@ flowchart LR
 ```
 
 ### Why Type-Only Imports + `oxlint.config.ts` / `oxfmt.config.ts`
+
 - Oxlint's `.oxlintrc.json` cannot resolve npm package names in `"extends"`, and Oxfmt's `.oxfmtrc.json` has no `"extends"` keyword.
 - Exporting plain objects typed with `import type { OxlintConfig } from 'oxlint'` and `import type { OxfmtConfig } from 'oxfmt'` (matching `src/prettier/index.ts`) ensures zero runtime coupling to `oxlint`/`oxfmt` inside `@luism/configs` while giving consumers full TypeScript type checking in `oxlint.config.ts` and `oxfmt.config.ts`.
 
 ### `gts@7.0.0` -> Oxlint & Oxfmt Parity Matrix
 
-| Source (`gts@7.0.0`) | Target in `@luism/configs` | Notes |
-| --- | --- | --- |
-| `eslint.configs.recommended`, `block-scoped-var`, `eqeqeq`, `no-var`, `prefer-const`, `prefer-arrow-callback`, `no-restricted-properties` (`describe.only`, `it.only`) | `eslint/*` rules in `src/oxlint/index.ts` | Native Oxlint rules |
-| `tseslint.configs.recommended`, `@typescript-eslint/ban-ts-comment` (`warn`), `gts` explicit `off` overrides (`no-non-null-assertion`, `no-empty-function`, `no-require-imports`, `no-empty-object-type`, `explicit-function-return-type`, `explicit-module-boundary-types`) | `typescript/*` rules in `src/oxlint/index.ts` | Full rule list verified via `@oxlint/migrate --type-aware --details` during implementation |
-| `@typescript-eslint/no-floating-promises` (`error`) | `typescript/no-floating-promises` + `options: { typeAware: true }` | Uses `oxlint-tsgolint` in consumer repos |
-| `prettier/prettier`, `eslint-config-prettier`, `eol-last`, `no-trailing-spaces`, `quotes` | Handled by Oxfmt (`src/oxfmt/index.ts`) | Eliminates ESLint/Prettier overlap |
-| `gts/.prettierrc.json` (`bracketSpacing: false`, `singleQuote: true`, `trailingComma: "all"`, `arrowParens: "avoid"`) | `src/oxfmt/index.ts` | Explicitly sets `printWidth: 80` (Oxfmt defaults to `100`) |
-| `gts/tsconfig-google.json` | `tsconfig/base.json` (+ `bundler.json`, `node.json`) | Consumed via `"extends": "@luism/configs/tsconfig*"` |
+| Source (`gts@7.0.0`)                                                                                                                                                                                                                                                         | Target in `@luism/configs`                                         | Notes                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `eslint.configs.recommended`, `block-scoped-var`, `eqeqeq`, `no-var`, `prefer-const`, `prefer-arrow-callback`, `no-restricted-properties` (`describe.only`, `it.only`)                                                                                                       | `eslint/*` rules in `src/oxlint/index.ts`                          | Native Oxlint rules                                                                        |
+| `tseslint.configs.recommended`, `@typescript-eslint/ban-ts-comment` (`warn`), `gts` explicit `off` overrides (`no-non-null-assertion`, `no-empty-function`, `no-require-imports`, `no-empty-object-type`, `explicit-function-return-type`, `explicit-module-boundary-types`) | `typescript/*` rules in `src/oxlint/index.ts`                      | Full rule list verified via `@oxlint/migrate --type-aware --details` during implementation |
+| `@typescript-eslint/no-floating-promises` (`error`)                                                                                                                                                                                                                          | `typescript/no-floating-promises` + `options: { typeAware: true }` | Uses `oxlint-tsgolint` in consumer repos                                                   |
+| `prettier/prettier`, `eslint-config-prettier`, `eol-last`, `no-trailing-spaces`, `quotes`                                                                                                                                                                                    | Handled by Oxfmt (`src/oxfmt/index.ts`)                            | Eliminates ESLint/Prettier overlap                                                         |
+| `gts/.prettierrc.json` (`bracketSpacing: false`, `singleQuote: true`, `trailingComma: "all"`, `arrowParens: "avoid"`)                                                                                                                                                        | `src/oxfmt/index.ts`                                               | Explicitly sets `printWidth: 80` (Oxfmt defaults to `100`)                                 |
+| `gts/tsconfig-google.json`                                                                                                                                                                                                                                                   | `tsconfig/base.json` (+ `bundler.json`, `node.json`)               | Consumed via `"extends": "@luism/configs/tsconfig*"`                                       |
 
 ---
 
@@ -66,9 +67,11 @@ flowchart LR
 ### 1. Build, Type Declarations & Package Metadata
 
 #### [MODIFY] rslib.config.ts
+
 Enable `.d.ts` emission on the ESM build and align target syntax (`node 20` / `node 18`):
+
 ```ts
-import { defineConfig } from '@rslib/core';
+import {defineConfig} from '@rslib/core';
 
 export default defineConfig({
   source: {
@@ -93,6 +96,7 @@ export default defineConfig({
 ```
 
 #### [MODIFY] package.json
+
 - Add `"files": ["dist", "tsconfig"]`.
 - Update `"exports"` with `"types"` conditions for existing (`./prettier`, `./rslib`, `./vitest`) and new (`./oxlint`, `./oxlint/node`, `./oxfmt`, `./tsconfig`, `./tsconfig/bundler`, `./tsconfig/node`) entrypoints:
   ```json
@@ -153,15 +157,21 @@ export default defineConfig({
 ### 2. Oxlint Presets
 
 #### [NEW] src/oxlint/index.ts
+
 ```ts
-import type { OxlintConfig } from 'oxlint';
+import type {OxlintConfig} from 'oxlint';
 
 const config = {
   plugins: ['eslint', 'typescript'],
   options: {
     typeAware: true,
   },
-  ignorePatterns: ['**/dist/**', '**/node_modules/**', 'build/**', 'coverage/**'],
+  ignorePatterns: [
+    '**/dist/**',
+    '**/node_modules/**',
+    'build/**',
+    'coverage/**',
+  ],
   rules: {
     'eslint/block-scoped-var': 'error',
     'eslint/eqeqeq': 'error',
@@ -170,8 +180,8 @@ const config = {
     'eslint/prefer-arrow-callback': 'error',
     'eslint/no-restricted-properties': [
       'error',
-      { object: 'describe', property: 'only' },
-      { object: 'it', property: 'only' },
+      {object: 'describe', property: 'only'},
+      {object: 'it', property: 'only'},
     ],
     'typescript/ban-ts-comment': 'warn',
     'typescript/no-floating-promises': 'error',
@@ -189,11 +199,13 @@ const config = {
 
 export default config;
 ```
-*(Run `pnpm dlx @oxlint/migrate --type-aware --details` against `gts` config during implementation to verify no rules from `eslint.configs.recommended` or `tseslint.configs.recommended` are missed.)*
+
+_(Run `pnpm dlx @oxlint/migrate --type-aware --details` against `gts` config during implementation to verify no rules from `eslint.configs.recommended` or `tseslint.configs.recommended` are missed.)_
 
 #### [NEW] src/oxlint/node.ts
+
 ```ts
-import type { OxlintConfig } from 'oxlint';
+import type {OxlintConfig} from 'oxlint';
 import base from './index.js';
 
 const config = {
@@ -211,8 +223,9 @@ export default config;
 ### 3. Oxfmt Preset (`gts` Parity)
 
 #### [NEW] src/oxfmt/index.ts
+
 ```ts
-import type { OxfmtConfig } from 'oxfmt';
+import type {OxfmtConfig} from 'oxfmt';
 
 const config = {
   printWidth: 80,
@@ -240,7 +253,9 @@ export default config;
 ### 4. TypeScript Presets
 
 #### [NEW] tsconfig/base.json
+
 Mirrors `gts/tsconfig-google.json`:
+
 ```json
 {
   "compilerOptions": {
@@ -264,6 +279,7 @@ Mirrors `gts/tsconfig-google.json`:
 ```
 
 #### [NEW] tsconfig/bundler.json
+
 ```json
 {
   "extends": "./base.json",
@@ -279,6 +295,7 @@ Mirrors `gts/tsconfig-google.json`:
 ```
 
 #### [NEW] tsconfig/node.json
+
 ```json
 {
   "extends": "./base.json",
@@ -298,18 +315,23 @@ Mirrors `gts/tsconfig-google.json`:
 ### 5. Self-Dogfooding, Tests, CI & Documentation
 
 #### [NEW] tsconfig.json, oxlint.config.ts, oxfmt.config.ts
+
 Dogfood `@luism/configs`'s own presets inside the repository (`tsconfig.json` extending `./tsconfig/node.json`, `oxlint.config.ts` extending `./src/oxlint/node.ts`, `oxfmt.config.ts` spreading `./src/oxfmt/index.ts`).
 
 #### [NEW] tests/oxlint.test.ts, tests/oxfmt.test.ts, tests/tsconfig.test.ts & fixtures/
+
 Automated Vitest integration suite verifying built `dist/` outputs and `tsconfig/*.json` presets.
 
 #### [NEW] .github/workflows/ci.yml
+
 Run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint`, `pnpm format:check`, and `pnpm test` on pull requests and pushes to `main`.
 
 #### [MODIFY] README.md
+
 Update table of contents and usage guide with `@luism/configs/oxlint`, `@luism/configs/oxlint/node`, `@luism/configs/oxfmt`, `@luism/configs/tsconfig*`, required peer dependencies, and consumer `package.json` scripts.
 
 #### [NEW] .changeset/<change>.md
+
 Changeset entry to bump and publish the new exports.
 
 ---
@@ -337,7 +359,7 @@ Changeset entry to bump and publish the new exports.
 
 ```ts
 // oxlint.config.ts
-import { defineConfig } from 'oxlint';
+import {defineConfig} from 'oxlint';
 import node from '@luism/configs/oxlint/node';
 
 export default defineConfig({
@@ -347,7 +369,7 @@ export default defineConfig({
 
 ```ts
 // oxfmt.config.ts
-import { defineConfig } from 'oxfmt';
+import {defineConfig} from 'oxfmt';
 import oxfmtConfig from '@luism/configs/oxfmt';
 
 export default defineConfig({
@@ -367,6 +389,7 @@ export default defineConfig({
 ## Verification Plan
 
 ### Automated Tests
+
 1. **Build & Declarations**:
    - `pnpm build` -> verify `.mjs`, `.cjs`, and `.d.ts` files exist in `dist/oxlint/`, `dist/oxfmt/`, `dist/prettier/`, `dist/rslib/`, `dist/vitest/`.
 2. **Self-Dogfooding**:
@@ -385,4 +408,5 @@ export default defineConfig({
    - Pack `@luism/configs`, install into an isolated temp consumer repo with `oxlint`, `oxlint-tsgolint`, `oxfmt`, and `typescript`, and verify `oxlint --type-aware`, `oxfmt --check`, and `tsc --noEmit` succeed on valid files and fail on violations.
 
 ### Manual Verification
+
 - Open the temp consumer project in VS Code with the Oxc extension enabled to confirm `oxlint.config.ts` and `oxfmt.config.ts` auto-resolve diagnostics and format-on-save cleanly.
